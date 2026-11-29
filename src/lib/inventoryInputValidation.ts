@@ -47,3 +47,32 @@ export function parseNewInventoryStockInput(condition: string, raw: string): num
 
   return parseInventoryStockInput(raw);
 }
+
+
+/**
+ * Builds used-device condition details without creating an empty battery claim.
+ * Battery health is optional; when supplied it must be a whole percentage
+ * explicitly entered by the merchant, between 0 and 100.
+ */
+export function buildUsedDeviceConditionDetails(
+  rawBatteryHealth: string,
+  description: string,
+): { valid: boolean; details?: string } {
+  const raw = rawBatteryHealth.trim();
+  let batteryHealth: number | null = null;
+
+  if (raw !== "") {
+    if (!/^\d+$/.test(raw)) return { valid: false };
+    batteryHealth = Number(raw);
+    if (!Number.isSafeInteger(batteryHealth) || batteryHealth < 0 || batteryHealth > 100) {
+      return { valid: false };
+    }
+  }
+
+  const details = [
+    batteryHealth === null ? undefined : `Battery: ${batteryHealth}%`,
+    description.trim() || undefined,
+  ].filter((value): value is string => Boolean(value));
+
+  return { valid: true, details: details.length > 0 ? details.join(", ") : undefined };
+}
