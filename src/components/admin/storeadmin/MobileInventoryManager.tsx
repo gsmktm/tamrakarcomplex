@@ -15,6 +15,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Loader2, Plus, Search, Trash2, Edit, Save, Smartphone, Hash, Banknote, Package, Info } from "lucide-react";
 import { toast } from "sonner";
 import { useDebounce } from "@/hooks/useDebounce";
+import { parseInventoryPriceInput, parseInventoryStockInput } from "@/lib/inventoryInputValidation";
 
 export default function MobileInventoryManager({ storeId }: { storeId: string }) {
   const [search, setSearch] = useState("");
@@ -89,12 +90,24 @@ export default function MobileInventoryManager({ storeId }: { storeId: string })
   };
 
   const handleUpdate = () => {
-    if (!editingItem || !price) return;
+    if (!editingItem) return;
+
+    const parsedPrice = parseInventoryPriceInput(price);
+    const parsedStock = parseInventoryStockInput(stock);
+    if (parsedPrice === null) {
+      toast.error("Enter a positive NPR price with up to 2 decimal places.");
+      return;
+    }
+    if (parsedStock === null) {
+      toast.error("Enter a whole-number stock quantity of 0 or more.");
+      return;
+    }
+
     updateMutation.mutate({
       id: editingItem.id,
       updates: {
-        price: parseInt(price),
-        stock_quantity: parseInt(stock),
+        price: parsedPrice,
+        stock_quantity: parsedStock,
         condition
       }
     });
@@ -112,8 +125,19 @@ export default function MobileInventoryManager({ storeId }: { storeId: string })
   };
 
   const handleAdd = async () => {
-    if (!selectedModel || !selectedVariant || !price) {
-      toast.error("Please fill all fields");
+    if (!selectedModel || !selectedVariant) {
+      toast.error("Select a model and variant.");
+      return;
+    }
+
+    const parsedPrice = parseInventoryPriceInput(price);
+    const parsedStock = condition === "used" ? 1 : parseInventoryStockInput(stock);
+    if (parsedPrice === null) {
+      toast.error("Enter a positive NPR price with up to 2 decimal places.");
+      return;
+    }
+    if (parsedStock === null) {
+      toast.error("Enter a whole-number stock quantity of 0 or more.");
       return;
     }
 
@@ -127,16 +151,12 @@ export default function MobileInventoryManager({ storeId }: { storeId: string })
       model: selectedModel.name,
       storage: selectedVariant.storage ?? undefined,
       color: selectedVariant.color ?? undefined,
-      price: parseInt(price),
-      stock_quantity: condition === "used" ? 1 : parseInt(stock),
+      price: parsedPrice,
+      stock_quantity: parsedStock,
       condition,
       warranty: condition === "used" ? `Battery: ${batteryHealth}%, ${description}` : undefined,
       status: 'active'
     } as InventoryItem);
-    
-    setIsAddOpen(false);
-    resetForm();
-    queryClient.invalidateQueries({ queryKey: ['store-inventory', storeId] });
   };
 
   return (
@@ -242,7 +262,7 @@ export default function MobileInventoryManager({ storeId }: { storeId: string })
                         <Label>{condition === 'used' ? 'Asking Price (NPR)' : 'Selling Price (NPR)'}</Label>
                         <div className="relative">
                           <Banknote className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                          <Input type="number" placeholder="0.00" className="pl-10 font-bold" value={price} onChange={(e) => setPrice(e.target.value)} />
+                          <Input type="number" min="0.01" step="0.01" placeholder="0.00" className="pl-10 font-bold" value={price} onChange={(e) => setPrice(e.target.value)} />
                         </div>
                       </div>
                       
@@ -251,7 +271,7 @@ export default function MobileInventoryManager({ storeId }: { storeId: string })
                           <Label>Stock Quantity</Label>
                           <div className="relative">
                             <Package className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                            <Input type="number" placeholder="1" className="pl-10" value={stock} onChange={(e) => setStock(e.target.value)} />
+                            <Input type="number" min="0" step="1" placeholder="1" className="pl-10" value={stock} onChange={(e) => setStock(e.target.value)} />
                           </div>
                         </div>
                       ) : (
@@ -374,11 +394,11 @@ export default function MobileInventoryManager({ storeId }: { storeId: string })
 
               <div className="space-y-2">
                 <Label>Selling Price (NPR)</Label>
-                <Input type="number" value={price} onChange={(e) => setPrice(e.target.value)} />
+                <Input type="number" min="0.01" step="0.01" value={price} onChange={(e) => setPrice(e.target.value)} />
               </div>
               <div className="space-y-2">
                 <Label>Stock Quantity</Label>
-                <Input type="number" value={stock} onChange={(e) => setStock(e.target.value)} />
+                <Input type="number" min="0" step="1" value={stock} onChange={(e) => setStock(e.target.value)} />
               </div>
               <div className="space-y-2">
                 <Label>Condition</Label>
