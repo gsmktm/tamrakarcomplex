@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseInventoryPriceInput, parseInventoryStockInput } from "./inventoryInputValidation";
+import { parseInventoryPriceInput, parseInventoryStockInput, parseNewInventoryStockInput } from "./inventoryInputValidation";
 
 describe("merchant inventory numeric input validation", () => {
   it("accepts positive NPR prices with at most two decimal places", () => {
@@ -28,4 +28,19 @@ describe("merchant inventory numeric input validation", () => {
       expect(parseInventoryStockInput(value)).toBeNull();
     },
   );
+});
+
+describe("new merchant listing stock confirmation", () => {
+  it.each(["new", "open_box", "refurbished", "used"])(
+    "requires an explicit quantity for %s listings and preserves the entered value",
+    (condition) => {
+      expect(parseNewInventoryStockInput(condition, "")).toBeNull();
+      expect(parseNewInventoryStockInput(condition, "0")).toBe(0);
+      expect(parseNewInventoryStockInput(condition, "3")).toBe(3);
+    },
+  );
+
+  it("rejects an unsupported condition instead of inferring stock", () => {
+    expect(parseNewInventoryStockInput("unknown", "1")).toBeNull();
+  });
 });
