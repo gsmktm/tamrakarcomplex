@@ -15,7 +15,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Loader2, Plus, Search, Trash2, Edit, Save, Smartphone, Hash, Banknote, Package, Info } from "lucide-react";
 import { toast } from "sonner";
 import { useDebounce } from "@/hooks/useDebounce";
-import { parseInventoryPriceInput, parseInventoryStockInput } from "@/lib/inventoryInputValidation";
+import { parseInventoryPriceInput, parseInventoryStockInput, parseNewInventoryStockInput } from "@/lib/inventoryInputValidation";
 
 export default function MobileInventoryManager({ storeId }: { storeId: string }) {
   const [search, setSearch] = useState("");
@@ -24,7 +24,7 @@ export default function MobileInventoryManager({ storeId }: { storeId: string })
   const [selectedModel, setSelectedModel] = useState<MasterModel | null>(null);
   const [selectedVariant, setSelectedVariant] = useState<MasterVariant | null>(null);
   const [price, setPrice] = useState<string>("");
-  const [stock, setStock] = useState<string>("1");
+  const [stock, setStock] = useState<string>("");
   const [condition, setCondition] = useState<string>("new");
   const [batteryHealth, setBatteryHealth] = useState<string>("");
   const [description, setDescription] = useState<string>("");
@@ -117,7 +117,7 @@ export default function MobileInventoryManager({ storeId }: { storeId: string })
     setSelectedModel(null);
     setSelectedVariant(null);
     setPrice("");
-    setStock("1");
+    setStock("");
     setCondition("new");
     setBatteryHealth("");
     setDescription("");
@@ -131,7 +131,7 @@ export default function MobileInventoryManager({ storeId }: { storeId: string })
     }
 
     const parsedPrice = parseInventoryPriceInput(price);
-    const parsedStock = condition === "used" ? 1 : parseInventoryStockInput(stock);
+    const parsedStock = parseNewInventoryStockInput(condition, stock);
     if (parsedPrice === null) {
       toast.error("Enter a positive NPR price with up to 2 decimal places.");
       return;
@@ -266,15 +266,15 @@ export default function MobileInventoryManager({ storeId }: { storeId: string })
                         </div>
                       </div>
                       
-                      {condition !== 'used' ? (
-                        <div className="space-y-2">
-                          <Label>Stock Quantity</Label>
-                          <div className="relative">
-                            <Package className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                            <Input type="number" min="0" step="1" placeholder="1" className="pl-10" value={stock} onChange={(e) => setStock(e.target.value)} />
-                          </div>
+                      <div className="space-y-2">
+                        <Label>Merchant-confirmed stock quantity</Label>
+                        <div className="relative">
+                          <Package className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                          <Input type="number" min="0" step="1" placeholder="Enter available units" className="pl-10" value={stock} onChange={(e) => setStock(e.target.value)} />
                         </div>
-                      ) : (
+                        <p className="text-xs text-muted-foreground">Enter the quantity currently verified by your store. Use 0 when none are available.</p>
+                      </div>
+                      {condition === "used" && (
                         <>
                           <div className="space-y-2">
                             <Label>Battery Health (%)</Label>
@@ -294,7 +294,7 @@ export default function MobileInventoryManager({ storeId }: { storeId: string })
             
             <DialogFooter className="border-t pt-4">
               <Button variant="outline" onClick={() => setIsAddOpen(false)}>Cancel</Button>
-              <Button disabled={!selectedVariant || !price || addMutation.isPending} onClick={handleAdd}>
+              <Button disabled={!selectedVariant || !price || !stock || addMutation.isPending} onClick={handleAdd}>
                 {addMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : "Add to Store Products"}
               </Button>
             </DialogFooter>
