@@ -15,7 +15,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Loader2, Plus, Search, Trash2, Edit, Save, Smartphone, Hash, Banknote, Package, Info } from "lucide-react";
 import { toast } from "sonner";
 import { useDebounce } from "@/hooks/useDebounce";
-import { parseInventoryPriceInput, parseInventoryStockInput, parseNewInventoryStockInput } from "@/lib/inventoryInputValidation";
+import { buildUsedDeviceConditionDetails, parseInventoryPriceInput, parseInventoryStockInput, parseNewInventoryStockInput } from "@/lib/inventoryInputValidation";
 
 export default function MobileInventoryManager({ storeId }: { storeId: string }) {
   const [search, setSearch] = useState("");
@@ -141,6 +141,14 @@ export default function MobileInventoryManager({ storeId }: { storeId: string })
       return;
     }
 
+    const usedDeviceDetails = condition === "used"
+      ? buildUsedDeviceConditionDetails(batteryHealth, description)
+      : null;
+    if (usedDeviceDetails && !usedDeviceDetails.valid) {
+      toast.error("Enter a whole-number battery health from 0 to 100, or leave it blank if unverified.");
+      return;
+    }
+
     addMutation.mutate({
       model_id: selectedModel.id,
       variant_id: selectedVariant.id,
@@ -154,7 +162,7 @@ export default function MobileInventoryManager({ storeId }: { storeId: string })
       price: parsedPrice,
       stock_quantity: parsedStock,
       condition,
-      warranty: condition === "used" ? `Battery: ${batteryHealth}%, ${description}` : undefined,
+      warranty: usedDeviceDetails?.details,
       status: 'active'
     } as InventoryItem);
   };
@@ -277,8 +285,9 @@ export default function MobileInventoryManager({ storeId }: { storeId: string })
                       {condition === "used" && (
                         <>
                           <div className="space-y-2">
-                            <Label>Battery Health (%)</Label>
-                            <Input type="number" placeholder="e.g. 95" value={batteryHealth} onChange={(e) => setBatteryHealth(e.target.value)} />
+                            <Label>Battery Health (%) — optional</Label>
+                            <Input type="number" min="0" max="100" step="1" placeholder="Enter only if verified" value={batteryHealth} onChange={(e) => setBatteryHealth(e.target.value)} />
+                            <p className="text-xs text-muted-foreground">Leave blank when the merchant has not verified battery health.</p>
                           </div>
                           <div className="space-y-2">
                             <Label>Notes / Condition Details</Label>
