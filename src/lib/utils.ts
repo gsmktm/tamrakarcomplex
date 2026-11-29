@@ -179,18 +179,7 @@ export function formatEdgeFunctionError(error: unknown) {
   return message;
 }
 
-/**
- * Safely parse a product price from either a numeric value or a formatted string.
- * Returns 0 when both inputs are missing/malformed — never NaN.
- */
-export function parseProductPrice(
-  priceValue: number | null | undefined,
-  priceStr: string | null | undefined,
-): number {
-  if (priceValue != null && Number.isFinite(priceValue)) return priceValue;
-  const parsed = parseFloat((priceStr ?? "").replace(/[^0-9.]/g, ""));
-  return Number.isFinite(parsed) ? parsed : 0;
-}
+export { parseProductPrice } from "./productPrice";
 
 /** Format a number as a Nepalese Rupee string, e.g. "NPR 1,200". */
 export function formatNPR(value: number): string {
