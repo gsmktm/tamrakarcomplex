@@ -14,7 +14,7 @@ interface CartContextType {
   removeFromCart: (productId: string) => void;
   updateQuantity: (productId: string, quantity: number) => void;
   clearCart: () => void;
-  cartTotal: number;
+  cartTotal: number | null;
   cartCount: number;
 }
 
@@ -72,9 +72,12 @@ export const CartProvider = ({ children }: { children: React.ReactNode }) => {
     localStorage.removeItem("cart");
   };
 
-  const cartTotal = cart.reduce((total, item) => {
+  const cartTotal = cart.reduce<number | null>((total, item) => {
+    if (total === null || !Number.isSafeInteger(item.quantity) || item.quantity < 1) return null;
     const price = parseProductPrice(item.product.price_value, item.product.price);
-    return total + price * item.quantity;
+    if (price === null) return null;
+    const nextTotal = total + price * item.quantity;
+    return Number.isFinite(nextTotal) ? nextTotal : null;
   }, 0);
 
   const cartCount = cart.reduce((count, item) => count + item.quantity, 0);
