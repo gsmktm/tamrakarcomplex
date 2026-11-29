@@ -37,3 +37,13 @@ export function getCartLineTotal(
   const lineTotal = unitPrice * quantity;
   return Number.isFinite(lineTotal) && lineTotal > 0 ? lineTotal : null;
 }
+
+/** Formats the checkout order-summary line with the same strict NPR rules as the cart. */
+export function getCartLinePriceLabel(
+  priceValue: number | null | undefined,
+  priceStr: string | null | undefined,
+  quantity: number,
+): string {
+  const lineTotal = getCartLineTotal(priceValue, priceStr, quantity);
+  return lineTotal === null ? "Price unavailable" : `NPR ${lineTotal.toLocaleString("en-NP")}`;
+}
