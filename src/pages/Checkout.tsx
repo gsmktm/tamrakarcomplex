@@ -15,8 +15,7 @@ import { usePaymentMethods, type CheckoutPaymentMethod } from "@/hooks/usePaymen
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { SEO } from "@/components/common/SEO";
-import { getErrorMessage, formatNPR } from "@/lib/utils";
-import { getCartLineTotal } from "@/lib/productPrice";
+import { getErrorMessage, parseProductPrice } from "@/lib/utils";
 import { isValidEmail, isValidNepalPhone, normalizeEmail, normalizePhone, sanitizeText } from "@/lib/security";
 
 type CreateOrderSecureResponse = {
@@ -335,14 +334,17 @@ export default function Checkout() {
             <CardContent className="space-y-4">
               <div className="space-y-2 max-h-[300px] overflow-y-auto pr-2">
                 {cart.map((item) => {
-                  const lineTotal = getCartLineTotal(item.product.price_value, item.product.price, item.quantity);
+                  const unitPrice = parseProductPrice(item.product.price_value, item.product.price);
+                  const lineTotal = unitPrice === null || !Number.isSafeInteger(item.quantity) || item.quantity < 1
+                    ? null
+                    : unitPrice * item.quantity;
                   return (
                   <div key={item.product.id} className="flex justify-between text-sm">
                     <span className="line-clamp-1 flex-1 pr-2">
                       {item.quantity}x {item.product.name}
                     </span>
                     <span className="font-medium whitespace-nowrap">
-                      {lineTotal === null ? "Price unavailable" : formatNPR(lineTotal)}
+                      {lineTotal === null || !Number.isFinite(lineTotal) ? "Price unavailable" : `NPR ${lineTotal.toLocaleString("en-NP")}`}
                     </span>
                   </div>
                   );
@@ -351,7 +353,7 @@ export default function Checkout() {
               <Separator />
               <div className="flex justify-between font-bold text-lg">
                 <span>Total</span>
-                <span>{cartTotal === null ? "Price unavailable" : formatNPR(cartTotal)}</span>
+                <span>{cartTotal === null ? "Price unavailable" : `NPR ${cartTotal.toLocaleString("en-NP")}`}</span>
               </div>
               <Button
                 type="submit"
@@ -360,7 +362,7 @@ export default function Checkout() {
                 size="lg"
                 disabled={loading || methodsLoading || !selectedMethod || cartTotal === null}
               >
-                {loading ? "Processing..." : cartTotal === null ? "Price unavailable" : `Place Order (${formatNPR(cartTotal)})`}
+                {loading ? "Processing..." : cartTotal === null ? "Price unavailable" : `Place Order (NPR ${cartTotal.toLocaleString("en-NP")})`}
               </Button>
               {cartTotal === null && (
                 <p role="alert" className="text-xs text-destructive text-center mt-2">
