@@ -3,7 +3,8 @@ import { Button } from "@/components/ui/button";
 import { useCart } from "@/contexts/CartContext";
 import { ShoppingCart, Trash2, Plus, Minus } from "lucide-react";
 import { Link } from "react-router-dom";
-import { parseProductPrice, formatNPR } from "@/lib/utils";
+import { formatNPR } from "@/lib/utils";
+import { getCartLineTotal } from "@/lib/productPrice";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 
@@ -44,7 +45,9 @@ export function CartSheet({ triggerClassName }: { triggerClassName?: string }) {
           ) : (
             <ScrollArea className="h-full pr-4">
               <div className="space-y-4">
-                {cart.map((item) => (
+                {cart.map((item) => {
+                  const lineTotal = getCartLineTotal(item.product.price_value, item.product.price, item.quantity);
+                  return (
                   <div key={item.product.id} className="flex gap-4">
                     <div className="h-20 w-20 flex-shrink-0 overflow-hidden rounded-md border bg-secondary/50">
                       <img
@@ -80,7 +83,7 @@ export function CartSheet({ triggerClassName }: { triggerClassName?: string }) {
                         </div>
                         <div className="flex items-center gap-2">
                             <span className="text-sm font-semibold">
-                                {formatNPR(parseProductPrice(item.product.price_value, item.product.price) * item.quantity)}
+                                {lineTotal === null ? "Price unavailable" : formatNPR(lineTotal)}
                             </span>
                             <Button
                                 variant="ghost"
@@ -94,7 +97,8 @@ export function CartSheet({ triggerClassName }: { triggerClassName?: string }) {
                       </div>
                     </div>
                   </div>
-                ))}
+                  );
+                })}
               </div>
             </ScrollArea>
           )}
@@ -106,15 +110,23 @@ export function CartSheet({ triggerClassName }: { triggerClassName?: string }) {
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
                 <span className="text-sm">Subtotal</span>
-                <span className="text-sm font-semibold">NPR {cartTotal.toLocaleString()}</span>
+                <span className="text-sm font-semibold">{cartTotal === null ? "Price unavailable" : formatNPR(cartTotal)}</span>
               </div>
-              <p className="text-xs text-muted-foreground">Shipping and taxes calculated at checkout.</p>
+              {cartTotal === null ? (
+                <p role="alert" className="text-xs text-destructive">One or more items has no valid NPR price. Refresh the item or contact the merchant before checkout.</p>
+              ) : (
+                <p className="text-xs text-muted-foreground">Shipping and taxes calculated at checkout.</p>
+              )}
             </div>
-            <SheetTrigger asChild>
-              <Button className="w-full" size="lg" asChild>
-                <Link to="/checkout">Checkout</Link>
-              </Button>
-            </SheetTrigger>
+            {cartTotal === null ? (
+              <Button className="w-full" size="lg" disabled>Checkout unavailable</Button>
+            ) : (
+              <SheetTrigger asChild>
+                <Button className="w-full" size="lg" asChild>
+                  <Link to="/checkout">Checkout</Link>
+                </Button>
+              </SheetTrigger>
+            )}
           </div>
         )}
       </SheetContent>

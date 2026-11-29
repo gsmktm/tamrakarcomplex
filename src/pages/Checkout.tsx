@@ -88,6 +88,10 @@ export default function Checkout() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (cartTotal === null) {
+      toast.error("One or more cart items has no valid NPR price. Refresh the item or contact the merchant.");
+      return;
+    }
     setLoading(true);
 
     try {
@@ -329,31 +333,42 @@ export default function Checkout() {
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-2 max-h-[300px] overflow-y-auto pr-2">
-                {cart.map((item) => (
+                {cart.map((item) => {
+                  const unitPrice = parseProductPrice(item.product.price_value, item.product.price);
+                  const lineTotal = unitPrice === null || !Number.isSafeInteger(item.quantity) || item.quantity < 1
+                    ? null
+                    : unitPrice * item.quantity;
+                  return (
                   <div key={item.product.id} className="flex justify-between text-sm">
                     <span className="line-clamp-1 flex-1 pr-2">
                       {item.quantity}x {item.product.name}
                     </span>
                     <span className="font-medium whitespace-nowrap">
-                      NPR {(parseProductPrice(item.product.price_value, item.product.price) * item.quantity).toLocaleString()}
+                      {lineTotal === null || !Number.isFinite(lineTotal) ? "Price unavailable" : `NPR ${lineTotal.toLocaleString("en-NP")}`}
                     </span>
                   </div>
-                ))}
+                  );
+                })}
               </div>
               <Separator />
               <div className="flex justify-between font-bold text-lg">
                 <span>Total</span>
-                <span>NPR {cartTotal.toLocaleString()}</span>
+                <span>{cartTotal === null ? "Price unavailable" : `NPR ${cartTotal.toLocaleString("en-NP")}`}</span>
               </div>
               <Button
                 type="submit"
                 form="checkout-form"
                 className="w-full mt-4"
                 size="lg"
-                disabled={loading || methodsLoading || !selectedMethod}
+                disabled={loading || methodsLoading || !selectedMethod || cartTotal === null}
               >
-                {loading ? "Processing..." : `Place Order (NPR ${cartTotal.toLocaleString()})`}
+                {loading ? "Processing..." : cartTotal === null ? "Price unavailable" : `Place Order (NPR ${cartTotal.toLocaleString("en-NP")})`}
               </Button>
+              {cartTotal === null && (
+                <p role="alert" className="text-xs text-destructive text-center mt-2">
+                  Checkout is disabled until every cart item has a valid NPR price.
+                </p>
+              )}
               <p className="text-xs text-muted-foreground text-center mt-2">
                 By placing this order, you agree to our Terms of Service.
               </p>
