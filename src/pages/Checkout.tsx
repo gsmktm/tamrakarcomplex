@@ -15,7 +15,8 @@ import { usePaymentMethods, type CheckoutPaymentMethod } from "@/hooks/usePaymen
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { SEO } from "@/components/common/SEO";
-import { getErrorMessage, parseProductPrice } from "@/lib/utils";
+import { getErrorMessage } from "@/lib/utils";
+import { getCartLinePriceLabel } from "@/lib/productPrice";
 import { isValidEmail, isValidNepalPhone, normalizeEmail, normalizePhone, sanitizeText } from "@/lib/security";
 
 type CreateOrderSecureResponse = {
@@ -334,17 +335,18 @@ export default function Checkout() {
             <CardContent className="space-y-4">
               <div className="space-y-2 max-h-[300px] overflow-y-auto pr-2">
                 {cart.map((item) => {
-                  const unitPrice = parseProductPrice(item.product.price_value, item.product.price);
-                  const lineTotal = unitPrice === null || !Number.isSafeInteger(item.quantity) || item.quantity < 1
-                    ? null
-                    : unitPrice * item.quantity;
+                  const linePriceLabel = getCartLinePriceLabel(
+                    item.product.price_value,
+                    item.product.price,
+                    item.quantity,
+                  );
                   return (
                   <div key={item.product.id} className="flex justify-between text-sm">
                     <span className="line-clamp-1 flex-1 pr-2">
                       {item.quantity}x {item.product.name}
                     </span>
                     <span className="font-medium whitespace-nowrap">
-                      {lineTotal === null || !Number.isFinite(lineTotal) ? "Price unavailable" : `NPR ${lineTotal.toLocaleString("en-NP")}`}
+                      {linePriceLabel}
                     </span>
                   </div>
                   );

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getCartLineTotal, parseProductPrice } from "./productPrice";
+import { getCartLinePriceLabel, getCartLineTotal, parseProductPrice } from "./productPrice";
 
 describe("product price integrity", () => {
   it("uses a valid numeric NPR price as authoritative", () => {
@@ -34,5 +34,11 @@ describe("product price integrity", () => {
     expect(getCartLineTotal(null, "unavailable", 1)).toBeNull();
     expect(getCartLineTotal(1000, "Rs. 1000", -1)).toBeNull();
     expect(getCartLineTotal(1000, "Rs. 1000", 1.5)).toBeNull();
+  });
+
+  it("uses the strict NPR parser for checkout line labels", () => {
+    expect(getCartLinePriceLabel(12500, "Rs. 12,500", 2)).toBe("NPR 25,000");
+    expect(getCartLinePriceLabel(null, "unavailable", 1)).toBe("Price unavailable");
+    expect(getCartLinePriceLabel(12500, "Rs. 12,500", 1.5)).toBe("Price unavailable");
   });
 });
