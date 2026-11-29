@@ -33,3 +33,17 @@ export function parseInventoryStockInput(raw: string): number | null {
 
   return quantity;
 }
+
+const SUPPORTED_INVENTORY_CONDITIONS = ["new", "open_box", "refurbished", "used"] as const;
+
+/**
+ * New merchant listings require an explicitly entered stock quantity for
+ * every condition. Condition must never imply or manufacture available stock.
+ */
+export function parseNewInventoryStockInput(condition: string, raw: string): number | null {
+  if (!(SUPPORTED_INVENTORY_CONDITIONS as readonly string[]).includes(condition)) {
+    return null;
+  }
+
+  return parseInventoryStockInput(raw);
+}
