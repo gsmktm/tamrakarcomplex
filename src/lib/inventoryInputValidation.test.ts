@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseInventoryPriceInput, parseInventoryStockInput, parseNewInventoryStockInput } from "./inventoryInputValidation";
+import { buildUsedDeviceConditionDetails, parseInventoryPriceInput, parseInventoryStockInput, parseNewInventoryStockInput } from "./inventoryInputValidation";
 
 describe("merchant inventory numeric input validation", () => {
   it("accepts positive NPR prices with at most two decimal places", () => {
@@ -42,5 +42,30 @@ describe("new merchant listing stock confirmation", () => {
 
   it("rejects an unsupported condition instead of inferring stock", () => {
     expect(parseNewInventoryStockInput("unknown", "1")).toBeNull();
+  });
+});
+
+
+describe("used-device condition details", () => {
+  it.each(["0", "95", "100"])("accepts explicitly entered battery health %s", (value) => {
+    expect(buildUsedDeviceConditionDetails(value, "").details).toBe(`Battery: ${value}%`);
+  });
+
+  it.each(["-1", "101", "95.5", "1e2", "NaN", "battery"])(
+    "rejects invalid battery health %s",
+    (value) => {
+      expect(buildUsedDeviceConditionDetails(value, "Verified cosmetic notes").valid).toBe(false);
+    },
+  );
+
+  it("omits an unprovided battery claim instead of storing an empty percentage", () => {
+    expect(buildUsedDeviceConditionDetails("", "")).toEqual({ valid: true, details: undefined });
+  });
+
+  it("preserves merchant notes when battery health is not supplied", () => {
+    expect(buildUsedDeviceConditionDetails("", "Screen has light scratches")).toEqual({
+      valid: true,
+      details: "Screen has light scratches",
+    });
   });
 });
