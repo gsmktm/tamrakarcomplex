@@ -39,6 +39,7 @@ import { SEO } from "@/components/common/SEO";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
+import { getExchangeValueDisclosure, getRepairSupportLabel } from "@/lib/modelHubDisclosures";
 
 export default function ModelHub() {
   const { slug } = useParams<{ slug: string }>();
@@ -269,7 +270,7 @@ export default function ModelHub() {
                     </div>
                     <div className="flex items-center justify-between">
                       <span className="text-sm font-medium opacity-80">Repair Support</span>
-                      <Badge className="bg-card/20 text-white border-none">Verified</Badge>
+                      <Badge className="bg-card/20 text-white border-none">{getRepairSupportLabel()}</Badge>
                     </div>
                     <Button className="w-full bg-card text-primary hover:bg-card/90 font-bold rounded-xl h-12 mt-4" asChild>
                       <Link to="#buy">View Stores</Link>
@@ -445,7 +446,7 @@ export default function ModelHub() {
                         <div className="space-y-2 text-center sm:text-left">
                           <Badge className="bg-primary/10 text-primary hover:bg-primary/20 px-4 py-1 rounded-full">{val.condition_grade} Condition</Badge>
                           <h4 className="text-lg font-bold">Estimated Trade-in Value</h4>
-                          <p className="text-sm text-muted-foreground">{val.admin_note || "Guaranteed value at any Tamrakar Complex partner."}</p>
+                          <p className="text-sm text-muted-foreground">{getExchangeValueDisclosure(val.admin_note)}</p>
                         </div>
                         <div className="text-center sm:text-right space-y-3">
                           <p className="text-3xl font-black text-primary tabular-nums tracking-tighter">NPR {val.min_value.toLocaleString()} - {val.max_value.toLocaleString()}</p>
