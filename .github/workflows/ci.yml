@@ -17,7 +17,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Verify CI trigger covers stacked pull requests
+      - name: Verify CI and Security triggers cover stacked pull requests
         run: node scripts/check-ci-pr-coverage.cjs
 
       - name: Setup Node.js
