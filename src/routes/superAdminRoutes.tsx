@@ -11,6 +11,8 @@ const w = (C: React.ComponentType) => (
 // Dashboard & Profile
 const CommandCenterHub = lazy(() => import("@/pages/suadmin/SuperAdminSectionHubs").then((m) => ({ default: m.CommandCenterHub })));
 
+const AiBusinessCenter = lazy(() => import("@/pages/suadmin/AiBusinessCenter"));
+
 // Staff control
 const TeamAccessManager = lazy(() => import("@/pages/suadmin/TeamAccessManager"));
 const CustomersHub = lazy(() => import("@/pages/suadmin/SuperAdminSectionHubs").then((m) => ({ default: m.CustomersHub })));
@@ -28,6 +30,7 @@ const UserDeepProfile = lazy(() => import("@/pages/suadmin/UserDeepProfile"));
 export const superAdminRoutes = [
   { path: "/suadmin", element: w(CommandCenterHub) },
   { path: "/suadmin/me", element: w(CommandCenterHub) },
+  { path: "/suadmin/ai-business", element: w(AiBusinessCenter) },
 
   // Staff control
   { path: "/suadmin/team-access", element: w(TeamAccessManager) },
