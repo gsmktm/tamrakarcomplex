@@ -14,6 +14,77 @@ export type Database = {
   }
   public: {
     Tables: {
+      // Additive declarations for the AI Operations migration. Regenerate from the migrated database at release.
+      ai_ops_agents: {
+        Row: {
+          agent_key: string
+          title: string
+          description: string
+          module_key: string
+          route: string
+          alert_title: string
+          interval_minutes: number
+          enabled: boolean
+          next_run_at: string
+          updated_at: string
+        }
+        Insert: never
+        Update: never
+        Relationships: []
+      }
+      ai_ops_runs: {
+        Row: {
+          id: string
+          agent_key: string
+          trigger_type: "manual" | "scheduled"
+          status: "completed" | "failed"
+          metrics: Record<string, number>
+          alert_count: number
+          error_code: string | null
+          started_at: string
+          finished_at: string
+          triggered_by: string | null
+          ai_summary: string | null
+          ai_model: string | null
+          ai_summary_at: string | null
+          ai_attempted_at: string | null
+          ai_error_code: string | null
+        }
+        Insert: never
+        Update: never
+        Relationships: []
+      }
+      ai_ops_reviews: {
+        Row: {
+          id: string
+          agent_key: string
+          latest_run_id: string
+          status: "pending" | "approved" | "dismissed" | "cleared"
+          title: string
+          alert_count: number
+          created_at: string
+          updated_at: string
+          reviewed_by: string | null
+          review_note: string | null
+          task_id: string | null
+        }
+        Insert: never
+        Update: never
+        Relationships: []
+      }
+      ai_ops_events: {
+        Row: {
+          id: string
+          agent_key: string | null
+          action: string
+          actor_id: string | null
+          details: Json
+          created_at: string
+        }
+        Insert: never
+        Update: never
+        Relationships: []
+      }
       accessories: {
         Row: {
           brand: string | null
@@ -2230,6 +2301,11 @@ export type Database = {
       }
     }
     Functions: {
+      ai_ops_run_now: { Args: { p_agent_key: string }; Returns: string }
+      ai_ops_configure: { Args: { p_agent_key: string; p_enabled: boolean; p_interval: number }; Returns: undefined }
+      ai_ops_decide: { Args: { p_review_id: string; p_expected_run_id: string; p_decision: string; p_staff_id?: string | null; p_note?: string | null }; Returns: string | null }
+      ai_ops_staff: { Args: never; Returns: { user_id: string; display_name: string }[] }
+      ai_ops_latest_runs: { Args: never; Returns: Database["public"]["Tables"]["ai_ops_runs"]["Row"][] }
       assign_store_admin_by_email: {
         Args: { p_email: string; p_store_id: string }
         Returns: undefined

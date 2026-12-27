@@ -1,6 +1,7 @@
 import type { ComponentType } from "react";
 import {
   BarChart3,
+  Bot,
   Calculator,
   Calendar,
   CheckCircle,
@@ -52,6 +53,7 @@ export const PANEL_NAVIGATION: Record<string, NavGroup[]> = {
       title: "Command Center",
       items: [
         { label: "Command Center", href: "/suadmin", icon: LayoutDashboard, requiredRole: "suadmin", enabled: true },
+        { label: "AI Operations", href: "/suadmin/ai-operations", icon: Bot, requiredRole: "suadmin", enabled: true },
       ],
     },
     {

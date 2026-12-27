@@ -36,6 +36,9 @@ jobs:
       - name: Unit tests
         run: npm test
 
+      - name: AI operations privacy boundary tests
+        run: python3 -m unittest discover -s airflow/tests -p 'test_*.py'
+
       - name: Route consistency check
         run: npm run check-routes
 
