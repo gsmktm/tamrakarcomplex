@@ -24,10 +24,12 @@ const SystemHub = lazy(() => import("@/pages/suadmin/SuperAdminSectionHubs").the
 
 // User control
 const UserDeepProfile = lazy(() => import("@/pages/suadmin/UserDeepProfile"));
+const AiOperationsCenter = lazy(() => import("@/pages/suadmin/AiOperationsCenter"));
 
 export const superAdminRoutes = [
   { path: "/suadmin", element: w(CommandCenterHub) },
   { path: "/suadmin/me", element: w(CommandCenterHub) },
+  { path: "/suadmin/ai-operations", element: w(AiOperationsCenter) },
 
   // Staff control
   { path: "/suadmin/team-access", element: w(TeamAccessManager) },
